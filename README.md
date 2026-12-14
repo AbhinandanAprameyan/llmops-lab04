@@ -71,10 +71,10 @@ After training and evaluation, record your results here:
 
 ```text
 Base Model
-Accuracy: XX%
+Accuracy: 0% (0/6)
 
 Fine-Tuned Model
-Accuracy: XX%
+Accuracy: 0% (0/6)
 ```
 
 Answer briefly:
@@ -84,6 +84,14 @@ Answer briefly:
 3. What effect did the training data have?
 4. What would you change in the dataset?
 5. What are the limitations of this experiment?
+
+### Answers
+
+1. **Did fine-tuning improve the results?** No. Both models scored 0% (0/6). The fine-tuned model produced the same outputs as the base model ("stairs" and "factors"), so one epoch of LoRA training (3 steps, final training loss about 10.8) did not change the model's behavior in a measurable way.
+2. **Which examples were difficult?** All six were missed. None of the expected labels (performance, authentication, database, networking, deployment, configuration) were ever generated. The model fell back to the same few tokens regardless of input, so no category was easier than another.
+3. **What effect did the training data have?** Very little. With only 6 training examples (one per label) and 1 epoch, the LoRA adapter received too few updates to learn the "Issue -> Label" pattern. The training loss stayed high, which confirms the model did not fit the data.
+4. **What would you change in the dataset?** Add many more examples per label (dozens to hundreds), use varied wording for each category, keep the classes balanced, and hold out a larger test set. More epochs and a tuned learning rate would also be needed.
+5. **What are the limitations of this experiment?** `sshleifer/tiny-gpt2` is a tiny test model with essentially random weights, so it cannot produce meaningful text even after fine-tuning. The dataset is extremely small, training is very short, and evaluation uses exact string matching on generated text, which is strict. A 6-example test set also makes accuracy very coarse (each example is about 17%). The experiment demonstrates the ModelOps workflow (prepare, tokenize, LoRA fine-tune, save, evaluate, compare) rather than real model quality.
 
 The goal is to understand the ModelOps workflow, not to achieve a particular accuracy target.
 
